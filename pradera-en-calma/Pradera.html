@@ -1201,7 +1201,7 @@ const HABITOS={
   murcielago:{base:.8, act:[0,0,1,0]},       // provisional: solo de noche
   urutau:   {base:.09, act:[0,.1,1,.1]}      // extremadamente rara; casi solo de noche, nunca de día
 };
-const momentoDe=t=>t>=.94||t<.40?0:t<.58?1:t<.80?2:3;   // 0 día, 1 atardecer, 2 noche, 3 amanecer (según la hora del ciclo)
+const momentoDe=t=>t<.385?0:t<.5?1:t<.885?2:3;   // ciclo de 26 min: 10 día, 3 atardecer, 10 noche, 3 amanecer   // 0 día, 1 atardecer, 2 noche, 3 amanecer (según la hora del ciclo)
 const NUEVA=1.6;   // multiplicador moderado del peso de las especies todavía no descubiertas
 const pickType=(m,excl,found)=>{
   const W=Object.keys(HABITOS).filter(k=>!excl.has(k)).map(k=>[k,HABITOS[k].base*HABITOS[k].act[m]*(found&&!found[k]?NUEVA:1)]);
@@ -1439,7 +1439,7 @@ const LP={
   night:{top:hex("#0f1c48"),bot:hex("#33447f"),b:.72,s:.9,sp:0,h:12,st:1,mo:1,gl:0,nt:1},
   dawn:{top:hex("#7f9bd2"),bot:hex("#f7c9a0"),b:.93,s:1.05,sp:.15,h:-5,st:.15,mo:.25,gl:.55,nt:.3}
 };
-const WP=[[0,"day"],[.38,"day"],[.52,"dusk"],[.62,"night"],[.78,"night"],[.88,"dawn"],[1,"day"]];
+const WP=[[0,"day"],[.385,"day"],[.44,"dusk"],[.5,"night"],[.885,"night"],[.94,"dawn"],[1,"day"]];   // 10 min de día pleno y 10 de noche plena
 const mix=(a,b,f)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*f):a+(b-a)*f;
 const lightAt=u=>{
   let i=0; while(i<WP.length-2&&u>=WP[i+1][0]) i++;
@@ -1460,8 +1460,8 @@ const STARS=(()=>{
   }
   return out;
 })();
-const CICLO_D=[[60,"Prueba · 1 min"],[300,"5 min"],[900,"15 min"],[1800,"30 min"]];
-const loadCiclo=()=>({on:true,d:900});   // ciclo completo fijo de 15 min
+const CICLO_D=[[60,"Prueba · 1 min"],[300,"5 min"],[1560,"26 min (normal)"]];
+const loadCiclo=()=>({on:true,d:1560});   // ciclo completo fijo de 26 min
 
 // Almacenamiento local de los ajustes (límite y sensibilidad), tolerante a fallos.
 const store={
@@ -1936,10 +1936,19 @@ function App(){
       E.top.setAttribute("stop-color",rgb(mix(D.top,L.top,k))); E.bot.setAttribute("stop-color",rgb(mix(D.bot,L.bot,k)));
       E.lit.style.filter=k<.003?"":`brightness(${m("b")}) saturate(${m("s")}) sepia(${m("sp")}) hue-rotate(${m("h")}deg)`;
       E.stars.setAttribute("opacity",m("st")); E.glow.setAttribute("opacity",m("gl")); E.moon.setAttribute("opacity",m("mo"));
-      const mu=Math.max(0,Math.min(1,(u-.5)/.4));
+      const mu=Math.max(0,Math.min(1,(u-.44)/.52));
       {const vv=visNow(),m0=vv[1]-350,m1=vv[0]+350; E.moon.setAttribute("transform",`translate(${m0+(m1-m0)*mu} ${300-70*Math.sin(Math.PI*mu)})`);}
     };
     cycSetRef.current=t=>{cyc.t=t;cyc.k=1;cyc.acc=0;cyc.dirty=true;applyLight(t,1);};
+    // Cambio de turno: al caer la noche, los animales diurnos que siguen en la pradera se van retirando de a uno, caminando
+    // tranquilos, para dejar lugar a los nocturnos; al amanecer pasa lo mismo con los nocturnos. Las salidas se escalonan
+    // a lo largo de casi la mitad de la noche (o del comienzo del día), según la duración del ciclo.
+    const NOCT=k=>{const h=HABITOS[k];return !!h&&h.act[2]>=.8&&h.act[0]<=.2;};
+    const turno=(noche,d)=>{
+      const span=Math.max(4,Math.min(180,d*.385*.35));
+      const L=A.filter(a=>!a.done&&a.st!=="out"&&a.st!=="bye"&&!a.alert&&a!==gate.target&&NOCT(a.type)!==noche);
+      L.sort((p,q)=>q.age-p.age).forEach((a,i)=>{a.retiring=true;a.life=Math.min(a.life,a.age+2+span*(i+Math.random()*.6)/Math.max(1,L.length));});
+    };
     const tick=now=>{
       const dt=Math.min(.05,(now-last)/1000); last=now;
       {  // ciclo día/noche: avanza solo sin pausa; al desactivarlo vuelve suavemente al paisaje diurno
@@ -1949,6 +1958,7 @@ function App(){
         if(!pRef.current&&c.on) cyc.t=(cyc.t+dt/c.d)%1;
         cyc.acc+=dt;
         if(cyc.acc>.1){cyc.acc=0; if(cyc.k>0||cyc.dirty){applyLight(cyc.t,cyc.k);cyc.dirty=cyc.k>0;}}
+        {const mo=c.on?momentoDe(cyc.t):0; if(mo!==cyc.mo){if(cyc.mo!==undefined&&c.on&&(mo===2||mo===0)) turno(mo===2,c.d); cyc.mo=mo;}}   // cambio de turno día/noche
       }
       uiT+=dt;
       if(uiT>.25){uiT=0;const k=gate.phase+Math.floor(gate.cd);if(k!==uiK){uiK=k;setUi({ph:gate.phase,cd:Math.floor(gate.cd)});}}
