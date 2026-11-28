@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pradera en calma · Brillar*UY</title>
+<meta name="description" content="Una pradera uruguaya animada para proyectar en el aula. Los animales llegan cuando el grupo está en calma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============ AJUSTES RÁPIDOS ============
+     Cambiá estos dos datos en el bloque <script> del final:
+     - ENLACE_PRADERA: dirección de la página de la pradera en tu sitio
+     - CORREO: el correo donde llegan los comentarios          */
+
+  :root{
+    --crema:#fbf8ef; --papel:#fffdf7; --tinta:#2c4a33; --verde:#3f8c3d; --verde-claro:#e6f1da;
+    --borde:#d9e6c8; --amarillo:#f5c542; --amarillo-claro:#fff4cc; --cielo:#8fd3f4; --texto-suave:#55705b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--crema); color:var(--tinta); line-height:1.6; font-size:17px;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+
+  /* Encabezado con la marca */
+  header.marca{padding:22px 0 0}
+  .logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;font-size:17px;letter-spacing:.2px;color:var(--tinta)}
+  .logo svg{width:26px;height:26px}
+
+  /* Título y presentación */
+  .hero{padding:44px 0 16px;text-align:center}
+  .etiqueta{display:inline-block;padding:4px 14px;border-radius:999px;background:var(--verde-claro);color:var(--verde);font-weight:700;font-size:14px;letter-spacing:.3px}
+  h1{font-size:clamp(38px,6vw,60px);line-height:1.05;margin:16px 0 14px;font-weight:800;letter-spacing:-.5px}
+  .bajada{max-width:680px;margin:0 auto 12px;font-size:19px;color:var(--texto-suave)}
+
+  /* Cómo funciona */
+  .como{padding:36px 0 8px}
+  .como h2,.prueba h2{font-size:24px;margin:0 0 18px;text-align:center;font-weight:800}
+  .pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .paso{background:var(--papel);border:2px solid var(--borde);border-radius:18px;padding:18px 18px 16px}
+  .paso .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--verde-claro);margin-bottom:10px}
+  .paso .ic svg{width:24px;height:24px}
+  .paso h3{margin:0 0 4px;font-size:17px;font-weight:800}
+  .paso p{margin:0;font-size:16px;color:var(--tinta);line-height:1.55}
+
+  /* Miniatura + comentarios */
+  .prueba{padding:44px 0 56px}
+  .duo{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:stretch}
+
+  .mini{
+    position:relative;display:block;border-radius:22px;overflow:hidden;text-decoration:none;
+    border:3px solid #fff;box-shadow:0 2px 0 var(--borde),0 18px 40px rgba(44,74,51,.18);
+    transition:transform .25s ease,box-shadow .25s ease;aspect-ratio:16/10;background:var(--cielo);
+  }
+  .mini:hover{transform:translateY(-4px);box-shadow:0 2px 0 var(--borde),0 26px 50px rgba(44,74,51,.24)}
+  .mini:focus-visible{outline:4px solid var(--amarillo);outline-offset:4px}
+  .mini svg{display:block;width:100%;height:100%}
+  .abrir{
+    position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);
+    display:inline-flex;align-items:center;gap:10px;padding:12px 22px 12px 14px;border-radius:999px;
+    background:rgba(255,253,247,.94);color:var(--tinta);font-weight:800;font-size:17px;white-space:nowrap;
+    box-shadow:0 6px 18px rgba(44,74,51,.22);transition:background .2s,transform .2s;
+  }
+  .abrir .play{width:34px;height:34px;border-radius:50%;background:var(--verde);display:grid;place-items:center}
+  .mini:hover .abrir{background:#fff;transform:translate(-50%,-50%) scale(1.04)}
+  .pista{margin:12px 0 0;text-align:center;font-size:14px;color:var(--texto-suave)}
+
+  .opinion{
+    background:var(--amarillo-claro);border:2px solid #f0dc93;border-radius:22px;padding:26px 26px 24px;
+    display:flex;flex-direction:column;
+  }
+  .opinion .ic-grande{width:52px;height:52px;margin-bottom:8px}
+  .opinion h3{margin:0 0 8px;font-size:23px;font-weight:800;line-height:1.2}
+  .opinion p{margin:0 0 12px;font-size:16px}
+  .opinion ul{margin:0 0 18px;padding-left:20px;font-size:15.5px}
+  .opinion li{margin-bottom:4px}
+  .boton{
+    margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 20px;border-radius:14px;background:var(--tinta);color:#fff;text-decoration:none;font-weight:800;font-size:16px;
+    box-shadow:0 3px 0 #1c3122;transition:transform .12s,box-shadow .12s,background .2s;
+  }
+  .boton:hover{background:#355a3e}
+  .boton:active{transform:translateY(2px);box-shadow:0 1px 0 #1c3122}
+  .boton:focus-visible{outline:3px solid var(--verde);outline-offset:3px}
+  .form-opinion{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+  .form-opinion textarea{width:100%;min-height:120px;resize:vertical;padding:12px 14px;border-radius:14px;border:2px solid #ecd58a;background:#fffdf7;color:var(--tinta);font:inherit;font-size:16px;line-height:1.5}
+  .form-opinion textarea:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 3px rgba(63,140,61,.18)}
+  .form-opinion textarea::placeholder{color:#a3a07f}
+  .form-opinion .boton{border:0;cursor:pointer;font-family:inherit}
+  .form-opinion .boton:disabled{opacity:.6;cursor:default}
+  .estado{margin:0;min-height:1.4em;font-size:15px;text-align:center;font-weight:700}
+  .estado.ok{color:var(--verde)} .estado.error{color:#b8402c}
+  .oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .gracias{margin:12px 0 0;font-size:14px;color:#7a6a2e;text-align:center}
+
+  footer{border-top:2px solid var(--borde);padding:22px 0 30px;font-size:14px;color:var(--texto-suave)}
+  footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+
+  /* Animaciones de la miniatura */
+  .nube{animation:nube 60s linear infinite}
+  .nube.n2{animation-duration:85s;animation-delay:-40s}
+  @keyframes nube{from{transform:translateX(-260px)}to{transform:translateX(1060px)}}
+  .brisa{animation:brisa 4.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+  .brisa.b2{animation-delay:-2s;animation-duration:5.5s}
+  @keyframes brisa{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  .pasta{animation:pasta 7s ease-in-out infinite;transform-box:view-box;transform-origin:222px 112px}
+  @keyframes pasta{0%,30%{transform:rotate(0)}42%,78%{transform:rotate(24deg)}90%,100%{transform:rotate(0)}}
+  .cola{animation:cola 3s ease-in-out infinite alternate;transform-box:view-box;transform-origin:54px 100px}
+  @keyframes cola{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+  .tero{animation:tero 6s ease-in-out infinite;transform-box:view-box;transform-origin:50px 60px}
+  @keyframes tero{0%,55%{transform:rotate(0)}62%,72%{transform:rotate(26deg)}80%,100%{transform:rotate(0)}}
+  .sol{animation:sol 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+  @keyframes sol{from{transform:scale(1)}to{transform:scale(1.06)}}
+
+  @media (prefers-reduced-motion: reduce){
+    .nube,.brisa,.pasta,.cola,.tero,.sol{animation:none}
+    .mini,.mini:hover{transition:none;transform:none}
+  }
+  @media (max-width:900px){
+    .pasos{grid-template-columns:repeat(2,1fr)}
+    .duo{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    body{font-size:16px}
+    .pasos{grid-template-columns:1fr}
+    .abrir{font-size:15px;padding:10px 18px 10px 12px}
+    .abrir .play{width:30px;height:30px}
+  }
+</style>
+</head>
+<body>
+
+<header class="marca">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Brillar*UY">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3 C10 3 6 7.5 6 13 C6 16.8 8 19.2 9.8 21 C11 22.2 11.6 23.4 11.6 25 H20.4 C20.4 23.4 21 22.2 22.2 21 C24 19.2 26 16.8 26 13 C26 7.5 22 3 16 3Z" fill="#f5c542" stroke="#d9a520" stroke-width="1.4"/>
+        <path d="M12.4 26.4 H19.6 M13.2 29 H18.8" stroke="#2c4a33" stroke-width="2" stroke-linecap="round"/>
+        <path d="M12.5 11 C13 8.8 14.4 7.6 16 7.2" stroke="#fff6d6" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </svg>
+      Brillar*UY
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="etiqueta">Recurso educativo · Versión de prueba</span>
+      <h1>Pradera en calma</h1>
+      <p class="bajada"><strong>Una pradera uruguaya que cobra vida en la pantalla del aula.</strong></p>
+      <p class="bajada">Los animales llegan poco a poco, recorren el paisaje y nos invitan a descubrir la fauna de nuestro país. Una experiencia para observar, aprender y disfrutar de la naturaleza, con la posibilidad de incorporar el cuidado del ambiente sonoro del aula.</p>
+    </div>
+  </section>
+
+  <section class="como" aria-labelledby="t-como">
+    <div class="wrap">
+      <h2 id="t-como">¿Cómo funciona?</h2>
+      <ol class="pasos">
+        <li class="paso">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3f8c3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+          <p>Proyectá el paisaje en la pantalla del aula y observá cómo cambia a lo largo del día. Los animales aparecen, se desplazan, descansan y se retiran, cada uno con sus propios hábitos.</p>
+        </li>
+        <li class="paso">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3f8c3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+          <p>Si activás el micrófono, el nivel de ruido del aula influye en la llegada de nuevos animales. Cuando el ambiente está tranquilo, la pradera sigue recibiendo visitantes. También podés utilizarla sin micrófono.</p>
+        </li>
+        <li class="paso">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3f8c3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M13 7.5l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z"/></svg></div>
+          <p>La pradera está habitada por 25 especies. Algunas aparecen con frecuencia y otras son más difíciles de encontrar. Cada nueva especie descubierta se incorpora al álbum digital del grupo.</p>
+        </li>
+        <li class="paso">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3f8c3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg></div>
+          <p>Con el botón de pausa, los animales se quedan quietos y atentos. Un recurso sencillo para recuperar la atención del grupo y continuar trabajando.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="prueba" aria-labelledby="t-prueba">
+    <div class="wrap">
+      <h2 id="t-prueba">Probala en tu clase</h2>
+      <div class="duo">
+        <div>
+          <a class="mini" id="enlace-pradera" href="pradera-en-calma.html" aria-label="Abrir Pradera en calma">
+            <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc9f2"/><stop offset="1" stop-color="#d4f0fb"/></linearGradient>
+                <linearGradient id="pasto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcb64"/><stop offset="1" stop-color="#5aa84a"/></linearGradient>
+                <path id="mata" d="M-14 0 C-14 -14 -18 -22 -24 -30 C-14 -24 -10 -18 -8 -10 C-8 -24 -6 -34 -2 -44 C0 -32 2 -22 2 -10 C6 -22 12 -30 20 -34 C14 -24 12 -14 12 0Z"/>
+                <g id="nube"><path d="M0 44 C-2 26 16 16 32 22 C38 4 64 -2 78 14 C92 4 118 12 118 30 C134 30 142 42 134 50 L12 50 C4 50 0 48 0 44Z" fill="#fff" opacity=".92"/></g>
+                <g id="flor"><path d="M0 0 C-2 -12 2 -22 0 -32" stroke="#4f9a45" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="0" cy="-38" r="4.6"/><circle cx="5.5" cy="-33.5" r="4.6"/><circle cx="-5.5" cy="-33.5" r="4.6"/><circle cx="3.4" cy="-28" r="4.6"/><circle cx="-3.4" cy="-28" r="4.6"/><circle cx="0" cy="-33" r="2.8" fill="#f2a93b"/></g>
+              </defs>
+              <rect width="800" height="500" fill="url(#cielo)"/>
+              <circle class="sol" cx="660" cy="92" r="40" fill="#ffe27a"/>
+              <circle cx="660" cy="92" r="58" fill="#ffe27a" opacity=".25"/>
+              <g transform="translate(0 70)"><g class="nube"><use href="#nube"/></g></g>
+              <g transform="translate(0 140) scale(.7)"><g class="nube n2"><use href="#nube"/></g></g>
+              <!-- lomadas -->
+              <path d="M0 290 C120 255 240 262 360 280 C480 298 620 252 800 270 L800 500 L0 500Z" fill="#9ed27a"/>
+              <path d="M0 320 C160 300 300 310 440 318 C580 326 700 304 800 312 L800 500 L0 500Z" fill="url(#pasto)"/>
+              <!-- tronco seco -->
+              <g transform="translate(70 330) scale(.9)">
+                <path d="M-10 2 L-7 -70 C-7 -88 -6 -100 -3 -110 L1 -105 L5 -113 L8 -100 C9 -90 9 -80 9 -66 L11 2Z" fill="#7e6a55"/>
+                <path d="M7 -58 L22 -72 L24 -68 L10 -50Z" fill="#7e6a55"/>
+              </g>
+              <!-- alambrado -->
+              <g transform="translate(560 336)">
+                <path d="M0 -60 L260 -60 M0 -42 L260 -42 M0 -24 L260 -24" stroke="#6f675c" stroke-width="1.6"/>
+                <g fill="#8b6b49"><path d="M-7 2 L-6 -82 C-6 -88 6 -88 6 -82 L7 2Z"/><path d="M113 2 L114 -82 C114 -88 126 -88 126 -82 L127 2Z"/></g>
+              </g>
+              <!-- vaca -->
+              <g transform="translate(190 236) scale(.78)">
+                <ellipse cx="160" cy="243" rx="150" ry="9" fill="#2f6b32" opacity=".25"/>
+                <g fill="#dcd5c6"><rect x="86" y="160" width="22" height="80" rx="9"/><rect x="178" y="160" width="22" height="80" rx="9"/></g>
+                <g class="cola"><path d="M54 100 C36 108 32 140 36 168" stroke="#efe8da" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M36 160 C27 170 28 190 36 202 C45 190 46 172 36 160Z" fill="#3b3633"/></g>
+                <path d="M48 110 C46 94 64 84 92 83 C124 81 160 85 196 84 C226 83 246 92 258 108 C272 126 276 152 264 170 C254 186 234 190 208 188 C172 190 124 190 94 188 C64 188 50 172 48 150 C47 136 49 122 48 110Z" fill="#fbf8f1"/>
+                <path d="M70 84 C98 80 112 104 98 122 C82 134 58 120 62 100Z M150 150 C178 142 202 158 192 180 C172 192 140 186 142 166Z M168 86 C188 84 210 88 212 96 C202 104 178 102 168 94Z" fill="#3b3633"/>
+                <path d="M120 183 C119 197 125 206 134 206 C143 206 149 197 148 183Z" fill="#f4b6ae"/>
+                <g fill="#fbf8f1"><rect x="56" y="160" width="24" height="80" rx="10"/><rect x="202" y="160" width="24" height="80" rx="10"/></g>
+                <g fill="#4a3b36"><rect x="56" y="230" width="24" height="12" rx="4"/><rect x="202" y="230" width="24" height="12" rx="4"/></g>
+                <g class="pasta">
+                  <path d="M190 116 C210 94 240 86 284 98 L300 112 L300 150 C282 162 254 158 238 176 L200 160Z" fill="#fbf8f1"/>
+                  <path d="M288 100 C304 92 322 104 334 122 C344 132 353 143 353 156 C353 168 345 174 335 173 C324 172 316 164 304 161 C292 160 284 148 284 132 C284 118 282 106 288 100Z" fill="#fbf8f1"/>
+                  <path d="M338 136 C349 142 356 150 354 161 C352 170 345 175 335 173 C328 172 330 160 331 150 C332 143 334 139 338 136Z" fill="#f2b3ad"/>
+                  <path d="M296 106 C282 97 264 99 256 110 C268 121 286 121 298 115Z" fill="#3b3633"/>
+                  <path d="M298 101 C298 90 304 85 311 86 C308 91 308 96 309 103Z" fill="#efe3c4"/>
+                  <circle cx="321" cy="125" r="3.6" fill="#2a2523"/>
+                </g>
+              </g>
+              <!-- tero -->
+              <g transform="translate(560 362) scale(.88)">
+                <path d="M57 56 L57 98 M44 56 L44 98" stroke="#e0675f" stroke-width="2.8" stroke-linecap="round"/>
+                <g class="tero">
+                  <path d="M14 44 C8 46 2 50 1 55 C7 57 13 55 17 52Z" fill="#3b3633"/>
+                  <path d="M12 46 C16 36 32 32 50 33 C64 34 74 40 76 48 C77 58 66 66 50 67 C32 68 18 62 12 52Z" fill="#f7f4ec"/>
+                  <path d="M13 45 C17 36 32 32 50 33 C60 34 68 37 72 42 C58 44 38 48 22 55 C16 54 13 50 13 45Z" fill="#8d7557"/>
+                  <path d="M56 46 C57 40 60 38 64 37 C68 36 70 34 72 31 C74 27 77 22 82 20 C88 17.5 95 20 96.5 26 C97.5 31 93.5 34 88.5 35 C84 36.5 80 37 77 40 C75 44 75 49 76 53 L70 58 L58 56Z" fill="#a9a8a2"/>
+                  <path d="M56 43 C62 39 71 38 76 45 C78 54 73 63 64 64 C56 61 54 50 56 43Z" fill="#2f2b2b"/>
+                  <path d="M80 20 C72 12 62 11 54 14 C63 15 70 19 77 24Z" fill="#2f2b2b"/>
+                  <path d="M95 26 C102 27 107 30 110 33 C103 33 99 32 95 31Z" fill="#e0605a"/>
+                  <circle cx="89" cy="25" r="2.2" fill="#c63b3b"/>
+                </g>
+              </g>
+              <!-- vegetación -->
+              <g fill="#4f9a45">
+                <g transform="translate(150 360) scale(.9)"><use href="#mata" class="brisa"/></g>
+                <g transform="translate(470 352) scale(.7)"><use href="#mata" class="brisa b2"/></g>
+                <g transform="translate(720 372) scale(.8)"><use href="#mata" class="brisa"/></g>
+                <g transform="translate(40 500) scale(1.5)"><use href="#mata" class="brisa b2" fill="#3f8c3d"/></g>
+                <g transform="translate(400 502) scale(1.4)"><use href="#mata" class="brisa" fill="#5aa04e"/></g>
+                <g transform="translate(770 502) scale(1.5)"><use href="#mata" class="brisa b2" fill="#3f8c3d"/></g>
+              </g>
+              <g transform="translate(200 410) scale(.9)" fill="#fff7e6"><use href="#flor"/></g>
+              <g transform="translate(520 430) scale(.8)" fill="#ffd84d"><use href="#flor"/></g>
+              <g transform="translate(660 470) scale(.9)" fill="#d9c2f0"><use href="#flor"/></g>
+              <g transform="translate(110 455) scale(.75)" fill="#ffd84d"><use href="#flor"/></g>
+            </svg>
+            <span class="abrir">
+              <span class="play"><svg width="14" height="14" viewBox="0 0 16 16" fill="#fff" aria-hidden="true"><path d="M4 2.5 C4 1.8 4.7 1.4 5.3 1.8 L13 6.8 C13.6 7.2 13.6 8.8 13 9.2 L5.3 14.2 C4.7 14.6 4 14.2 4 13.5Z"/></svg></span>
+              Entrar a la pradera
+            </span>
+          </a>
+          <p class="pista">Funciona desde el navegador, sin instalaciones. Podés proyectarla en una pantalla digital o utilizarla desde una computadora.</p>
+        </div>
+
+        <aside class="opinion" aria-labelledby="t-opinion">
+          <svg class="ic-grande" viewBox="0 0 52 52" aria-hidden="true">
+            <path d="M8 10 C8 7.8 9.8 6 12 6 H40 C42.2 6 44 7.8 44 10 V32 C44 34.2 42.2 36 40 36 H22 L13 44 V36 H12 C9.8 36 8 34.2 8 32Z" fill="#fff" stroke="#d9a520" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="18" cy="21" r="2.6" fill="#2c4a33"/><circle cx="26" cy="21" r="2.6" fill="#2c4a33"/><circle cx="34" cy="21" r="2.6" fill="#2c4a33"/>
+          </svg>
+          <h3 id="t-opinion">¿La probaste? ¡Contanos!</h3>
+          <p>Es una versión de prueba y tu opinión nos ayuda mucho a mejorarla. Nos encantaría saber:</p>
+          <ul>
+            <li>¿con qué clase lo usaste?,</li>
+            <li>si te gustó y si funcionó con tu grupo,</li>
+            <li>cómo reaccionaron los niños,</li>
+            <li>qué cambiarías o agregarías (¿algún animal?),</li>
+            <li>si encontraste algún problema.</li>
+          </ul>
+          <form class="form-opinion" id="form-opinion" novalidate>
+            <label for="comentario" class="oculto">Tu comentario</label>
+            <textarea id="comentario" name="comentario" rows="5" required placeholder="Escribí acá tu comentario…"></textarea>
+            <input type="text" name="_honey" class="oculto" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button type="submit" class="boton" id="btn-enviar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+              Enviar
+            </button>
+            <p class="estado" id="estado" role="status" aria-live="polite"></p>
+          </form>
+          <p class="gracias">¡Gracias por sumarte a probarla!</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Pradera en calma · un recurso de Brillar*UY</span>
+    <span>Hecho en Uruguay 🇺🇾</span>
+  </div>
+</footer>
+
+<script>
+  /* ========= CAMBIÁ ESTOS DATOS ========= */
+  const ENLACE_PRADERA = "https://brillaruy.github.io/juegos/Pradera.html";   // dirección de la pradera en tu sitio
+  const CORREO = "brillar.uy@gmail.com";             // correo donde llegan los comentarios
+  /* ====================================== */
+
+  document.getElementById("enlace-pradera").href = ENLACE_PRADERA;
+
+  // Los comentarios se envían por correo a través del servicio gratuito FormSubmit (formsubmit.co).
+  const form = document.getElementById("form-opinion");
+  const estado = document.getElementById("estado");
+  const btn = document.getElementById("btn-enviar");
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const texto = form.comentario.value.trim();
+    estado.className = "estado";
+    if (!texto) { estado.textContent = "Escribí tu comentario antes de enviar."; estado.classList.add("error"); form.comentario.focus(); return; }
+    if (form._honey.value) return;   // trampa anti-spam
+    btn.disabled = true; estado.textContent = "Enviando…";
+    try {
+      const r = await fetch("https://formsubmit.co/ajax/" + CORREO, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ Comentario: texto, _subject: "Nuevo comentario sobre Pradera en calma", _template: "box", _captcha: "false" })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.success === "false" || d.success === false) throw new Error();
+      form.reset();
+      estado.textContent = "¡Gracias! Tu comentario fue enviado.";
+      estado.classList.add("ok");
+    } catch {
+      estado.textContent = "No se pudo enviar. Revisá tu conexión e intentá de nuevo.";
+      estado.classList.add("error");
+    } finally { btn.disabled = false; }
+  });
+</script>
+</body>
+</html>
