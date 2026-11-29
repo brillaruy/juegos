@@ -51,6 +51,9 @@ button.pp:focus-visible{outline:2px solid var(--btn-ink);outline-offset:2px}
 .al .x{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:2px 6px}
 .al .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .al .card{height:132px;box-sizing:border-box;padding:6px;border-radius:12px;background:#f4f8ee;border:2px solid #cfe3bf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.al .card{position:relative}
+.al .card.nuevo{background:#fffbea;border-color:#f2c14e;box-shadow:0 0 0 3px rgba(242,193,78,.35)}
+.al .nv{position:absolute;top:5px;right:5px;padding:2px 7px;border-radius:9px;background:#e8503a;color:#fff;font-size:10.5px;font-weight:700;line-height:1.4;box-shadow:0 1px 3px rgba(0,0,0,.2);animation:pop 1.8s ease-in-out infinite}
 .al .card svg{width:100%;height:86px}
 .al .nm{font-weight:600}
 .al .mis{background:#e7eee0;border:2px dashed #b9cfa8}
@@ -866,8 +869,8 @@ const Maned=({R,u})=>(
     <ALeg id={`aguara-pata-delantera-cercana-${u}`} c={102} fill="#b5532a" r={e=>R.afn=e}/>
     <g transform="translate(0 -14)">
       <g id={`aguara-cola-${u}`} ref={e=>R.atail=e} style={{transformOrigin:"34px 62px"}}>
-        <path d="M32 56 C18 56 10 68 12 84 C14 92 20 92 22 86 C22 76 28 66 36 62Z" fill="#b5532a"/>
-        <path d="M12 84 C14 92 20 92 22 86 C20 88 16 88 12 84Z" fill="#2f2420"/>
+        <path d="M35 55 C20 53 9 62 6 78 C5 86 6 92 9 99 C11 90 15 82 19 76 C23 69 29 65 36 63Z" fill="#b5532a"/>
+        <path d="M5.7 86 C5.6 91 6.8 95 9 99 C10.4 93.5 12.2 89 14.3 85 C11.4 86 8.5 86.4 5.7 86Z" fill="#f2e6d6"/>
       </g>
       <g id={`aguara-cuello-${u}`}>
         <path ref={e=>R.akp=e} d={AGN.d} fill="#b5532a"/>
@@ -1413,9 +1416,13 @@ const SPECIES=[
 ];
 const loadAlbum=()=>{try{const o=JSON.parse(localStorage.getItem("pradera.album")||"{}"),r={};SPECIES.forEach(sp=>{if(o&&o[sp.id])r[sp.id]=true;});return r;}catch(e){return {};}};
 const saveAlbum=o=>{try{localStorage.setItem("pradera.album",JSON.stringify(o));}catch(e){}};
-const Album=({found})=>(
-  <div className="grid">{SPECIES.map(sp=>{const Sp=sp.C;return found[sp.id]?(
-    <div className="card" key={sp.id}>
+// Especies recién descubiertas que todavía no se vieron en el álbum (se marcan con «¡Nuevo!» hasta cerrarlo).
+const loadNuevos=()=>{try{const a=JSON.parse(localStorage.getItem("pradera.nuevos")||"[]");return Array.isArray(a)?a.filter(id=>SPECIES.some(sp=>sp.id===id)):[];}catch(e){return [];}};
+const saveNuevos=a=>{try{localStorage.setItem("pradera.nuevos",JSON.stringify(a));}catch(e){}};
+const Album=({found,nuevos})=>(
+  <div className="grid">{SPECIES.map(sp=>{const Sp=sp.C, nv=nuevos.includes(sp.id);return found[sp.id]?(
+    <div className={"card"+(nv?" nuevo":"")} key={sp.id}>
+      {nv&&<span className="nv">★ ¡Nuevo!</span>}
       <svg viewBox={sp.vb} preserveAspectRatio="xMidYMid meet" role="img" aria-label={sp.name}><Sp R={{}} u={"alb-"+sp.id}/></svg>
       <div className="nm">{sp.name}</div>
     </div>):(
@@ -1500,10 +1507,12 @@ function App(){
     setRitmo(r); ritmoRef.current=r; durRef.current=ritmoSecs(r);
     try{localStorage.setItem("pradera.ritmo2",JSON.stringify(r));}catch(e){}
   };
-  const [found,setFound]=useState(()=>foundRef.current), [albumOpen,setAlbumOpen]=useState(false), [fresh,setFresh]=useState(false);
+  const [found,setFound]=useState(()=>foundRef.current), [albumOpen,setAlbumOpen]=useState(false), [nuevos,setNuevos]=useState(loadNuevos);
+  const verNuevos=useRef(false);   // al cerrar el álbum después de verlo, las especies dejan de marcarse como nuevas
+  useEffect(()=>{if(albumOpen) verNuevos.current=true; else if(verNuevos.current){verNuevos.current=false;setNuevos([]);saveNuevos([]);}},[albumOpen]);
   discoverRef.current=id=>{
     if(foundRef.current[id]) return;
-    foundRef.current={...foundRef.current,[id]:true}; saveAlbum(foundRef.current); setFound(foundRef.current); setFresh(true);
+    foundRef.current={...foundRef.current,[id]:true}; saveAlbum(foundRef.current); setFound(foundRef.current); setNuevos(n=>{const r=n.includes(id)?n:[...n,id];saveNuevos(r);return r;});
   };
   useEffect(()=>{const k=e=>{if(e.key==="Escape")setAlbumOpen(false);};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);},[]);
   const [mode,setMode]=useState("sim"), [micSt,setMicSt]=useState("idle"), [msg,setMsg]=useState(""), [sens,setSens]=useState(()=>sensRef.current);
@@ -1566,7 +1575,7 @@ function App(){
   const showTools=(()=>{try{return /pruebas/i.test(location.hash+location.search)||localStorage.getItem("pradera.pruebas")==="1";}catch(e){return false;}})();   // herramientas de prueba ocultas
   const doReset=()=>{
     try{localStorage.removeItem("pradera.album");}catch(e){}   // solo los descubrimientos; ajustes de ruido intactos
-    foundRef.current={}; setFound({}); setFresh(false); setAskReset(false);
+    foundRef.current={}; setFound({}); setNuevos([]); saveNuevos([]); setAskReset(false);
     restartRef.current();
   };
   const toggleFs=()=>{try{
@@ -2009,14 +2018,14 @@ function App(){
       <div className="al">
         {albumOpen&&<div className="box">
           <div className="hd"><span>Especies descubiertas: {SPECIES.filter(sp=>found[sp.id]).length}/{SPECIES.length}</span><button className="x" onClick={()=>setAlbumOpen(false)} aria-label="Cerrar álbum">Cerrar</button></div>
-          <Album found={found}/>
+          <Album found={found} nuevos={nuevos}/>
         </div>}
-        <button className="tg" onClick={()=>{setAlbumOpen(o=>!o);setFresh(false);}} aria-expanded={albumOpen}>
+        <button className="tg" onClick={()=>setAlbumOpen(o=>!o)} aria-expanded={albumOpen}>
           <svg className="ic" viewBox="0 0 20 20" aria-hidden="true">
             <path d="M3 3.5 C3 2.7 3.6 2.2 4.4 2.2 H15 C15.8 2.2 16.3 2.7 16.3 3.5 V16.5 C16.3 17.3 15.8 17.8 15 17.8 H4.4 C3.6 17.8 3 17.3 3 16.5Z" fill="#86bb6c" stroke="#4f8a45" strokeWidth="1" strokeLinejoin="round"/>
             <path d="M3 3.5 C3 2.7 3.6 2.2 4.4 2.2 H6.2 V17.8 H4.4 C3.6 17.8 3 17.3 3 16.5Z" fill="#5f9c53"/>
             <path d="M11.2 5.6 L12.3 8.2 L15 8.5 L13 10.3 L13.6 13 L11.2 11.6 L8.8 13 L9.4 10.3 L7.4 8.5 L10.1 8.2Z" fill="#ffe08a" stroke="#d9b043" strokeWidth=".7" strokeLinejoin="round"/>
-          </svg>Álbum{fresh&&!albumOpen&&<span className="dot"/>}</button>
+          </svg>Álbum{nuevos.length>0&&!albumOpen&&<span className="dot"/>}</button>
       </div>
       <div className="hud" ref={pvRef} data-modo={juego} role="group" aria-label="Indicadores">
         <span className="rw">Ruido</span><div className="trk rw"><i className="lv" ref={lvRef}/><b className="mk" ref={mkRef}/></div>
