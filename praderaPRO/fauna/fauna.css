@@ -1,0 +1,227 @@
+/* Fauna de la pradera · estilos compartidos (mismos colores que Pradera en calma) */
+:root{
+  --cielo1:#7cc9f2; --cielo2:#d4f0fb;
+  --loma1:#bfe3a8; --loma2:#a2d48a; --pasto1:#8fcb64; --pasto2:#5aa84a;
+  --tinta:#2f5d3a; --verde:#3b6b3a; --verde2:#3f8c3d;
+  --crema:#fffaf0; --crema2:#f1ecd2; --borde:#cfe3bf; --borde2:#bcd3a4; --sombra:#a9c293;
+  --tarjeta:#f4f8ee; --nuevo:#f2c14e; --rojo:#e8503a; --durazno:#fdf0dc;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;color:var(--tinta);background:var(--cielo2)}
+a{color:inherit}
+img{max-width:100%}
+.oculto{display:none!important}
+
+/* ---------- Fondo de pradera (fijo, detrás de todo) ---------- */
+#pradera{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.nube{animation:nube 200s linear infinite}
+@keyframes nube{from{transform:translateX(-300px)}to{transform:translateX(1900px)}}
+.brisa{animation:brisa 7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes brisa{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+
+/* ---------- Estructura ---------- */
+.pagina{max-width:1080px;margin:0 auto;padding:14px 16px 140px}
+.cabecera{position:relative;z-index:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.marca{display:inline-flex;align-items:center;gap:8px;text-decoration:none;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(255,250,240,.88);border:2px solid var(--borde);font-weight:700;color:var(--verde);backdrop-filter:blur(4px)}
+.marca img{height:34px;width:auto;display:block}
+.marca span b{color:#e0a800}
+.cabecera .esp{flex:1}
+.panel{position:relative;z-index:1;background:rgba(255,250,240,.92);border:2px solid var(--borde);border-radius:18px;padding:16px 18px;box-shadow:0 4px 14px rgba(47,93,58,.12);backdrop-filter:blur(4px)}
+.panel+.panel{margin-top:14px}
+h1,h2,h3{color:var(--verde);line-height:1.15;margin:0}
+h1{font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:.3px}
+h2{font-size:20px;font-weight:800}
+
+/* Botones con el estilo del botón «Álbum» del juego */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border:2px solid var(--borde2);border-radius:14px;background:linear-gradient(var(--crema),var(--crema2));color:var(--verde);font:inherit;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:0 2px 0 var(--sombra),0 5px 10px rgba(47,93,58,.15);transition:transform .12s,box-shadow .12s}
+.btn:hover{background:linear-gradient(#fffdf5,#f6f1da)}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 var(--sombra),0 3px 6px rgba(47,93,58,.15)}
+.btn:focus-visible,.fig:focus-visible,input:focus-visible{outline:3px solid var(--verde2);outline-offset:2px}
+.btn.verde{background:linear-gradient(#5fb24f,#3f8c3d);border-color:#2f7a33;color:#fff;box-shadow:0 2px 0 #2a6b2e,0 5px 10px rgba(47,93,58,.2)}
+.btn.chico{min-height:32px;padding:0 12px;font-size:14px;border-radius:11px}
+
+/* ---------- Portada ---------- */
+.portada{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.portada p{margin:6px 0 0;font-size:18px}
+.lampara-saluda{height:120px;width:auto;animation:saluda 3s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes saluda{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-4px)}}
+.cuenta{display:flex;align-items:center;gap:12px;margin-top:12px;font-weight:700;flex-wrap:wrap}
+.barra{flex:1;min-width:140px;max-width:320px;height:12px;border-radius:7px;background:#dfe9d0;overflow:hidden}
+.barra i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#9fd77a,#5aa84a);transition:width .8s}
+
+.codigo{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.codigo img{height:96px;width:auto}
+.codigo form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.codigo input{flex:1;min-width:190px;height:44px;padding:0 14px;border:2px solid var(--borde2);border-radius:12px;background:#fff;color:var(--tinta);font:700 20px/1 ui-monospace,"DejaVu Sans Mono",Menlo,monospace;letter-spacing:2px;text-transform:uppercase}
+.codigo input::placeholder{color:#a9b9a0;letter-spacing:1px}
+.aviso{margin-top:8px;min-height:1.4em;font-weight:600}
+.aviso.ok{color:#2f7a33}.aviso.error{color:#b8402c}
+.nota{font-size:14px;opacity:.85;margin:6px 0 0}
+
+/* Figuritas: mismas tarjetas que el álbum del juego */
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.fig{position:relative;height:150px;padding:8px 6px;border-radius:14px;background:var(--tarjeta);border:2px solid var(--borde);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--tinta);transition:transform .15s,box-shadow .15s}
+a.fig:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 6px 14px rgba(47,93,58,.18)}
+.fig svg{width:100%;height:92px;display:block}
+.fig .nm{font-weight:700;text-align:center;font-size:15px;line-height:1.15}
+.fig.nuevo{background:#fffbea;border-color:var(--nuevo);box-shadow:0 0 0 3px rgba(242,193,78,.35)}
+.fig .nv{position:absolute;top:6px;right:6px;padding:2px 8px;border-radius:9px;background:var(--rojo);color:#fff;font-size:11px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.2);animation:pop 1.8s ease-in-out infinite}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.fig.mis{background:#e7eee0;border:2px dashed #b9cfa8}
+.fig.mis .q{font:800 52px/1 system-ui,sans-serif;opacity:.4}
+.fig.mis .nm{opacity:.55;font-size:13px}
+.vacio{margin:10px 0 0;padding:12px;border-radius:12px;background:var(--durazno);font-weight:600}
+
+/* ---------- Animales animados (las patas tienen id en los dibujos del juego) ---------- */
+.anim [id^="cola-"],.anim [id*="-cola-"]{animation:cola 2.6s ease-in-out infinite alternate}
+@keyframes cola{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+.camina [id*="pata-delantera-cercana"],.camina [id*="pata-trasera-lejana"],.camina [id*="-pata-cercana-"]{animation:pasoA .8s ease-in-out infinite alternate}
+.camina [id*="pata-delantera-lejana"],.camina [id*="pata-trasera-cercana"],.camina [id*="-pata-lejana-"]{animation:pasoB .8s ease-in-out infinite alternate}
+@keyframes pasoA{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
+@keyframes pasoB{from{transform:rotate(17deg)}to{transform:rotate(-17deg)}}
+.vuela [id*="-ala-"]{animation:aleteo .45s ease-in-out infinite alternate}
+@keyframes aleteo{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.salta{animation:salta 1.6s ease-in-out infinite}
+@keyframes salta{0%,55%,100%{transform:translateY(0)}70%{transform:translateY(-14%)}85%{transform:translateY(0)}}
+.flota{animation:flota 3s ease-in-out infinite alternate}
+@keyframes flota{from{transform:translateY(-6%)}to{transform:translateY(6%)}}
+.respira{animation:respira 3.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes respira{0%,100%{transform:scale(1,1)}50%{transform:scale(1.01,1.025)}}
+
+.caminante{position:fixed;left:0;bottom:2vh;z-index:0;pointer-events:none;will-change:transform}
+.caminante svg{display:block;height:100%;width:auto;overflow:visible}
+
+.aviso-docente{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:#fff3c4;border-bottom:2px solid var(--nuevo);font-size:15px;color:#6a4e00}
+
+/* ---------- Menú ---------- */
+.menu{display:flex;gap:6px;flex-wrap:wrap;padding:5px;border-radius:999px;background:rgba(255,250,240,.88);border:2px solid var(--borde);backdrop-filter:blur(4px)}
+.menu a{padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:700;color:var(--verde);white-space:nowrap}
+.menu a:hover{background:#eef6e4}
+.menu a.on{background:var(--verde2);color:#fff}
+.barra-ficha{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;margin:-4px 0 12px;flex-wrap:wrap}
+
+/* ---------- Página «La pradera» ---------- */
+.portada p+p{margin-top:8px}
+.paisaje{margin:14px 0 0;padding:0;overflow:hidden}
+.paisaje img{display:block;width:100%;height:clamp(150px,26vw,280px);object-fit:cover}
+.paisaje figcaption{padding:12px 18px;font-size:17px}
+.temas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.temas .panel+.panel{margin-top:0}
+.tema h2{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.tema .em{font-size:24px}
+.tema p{margin:6px 0 0;font-size:17px}
+.tema.ancho{grid-column:1/-1}
+.con-mapa{display:grid;grid-template-columns:1fr minmax(200px,300px);gap:18px;align-items:center}
+.mapa{width:100%;height:auto;border-radius:12px;background:#fff;padding:6px;border:2px solid var(--borde)}
+.investigar.chico,.sabias.chico{display:block;margin-top:10px;padding:10px 12px;font-size:16px;border-radius:12px}
+.comparar{display:grid;grid-template-columns:minmax(0,220px) 1fr minmax(0,220px);gap:16px;align-items:center}
+.comparar figure{margin:0;padding:6px 6px 4px;background:#fff;border:2px solid var(--borde);border-radius:12px;text-align:center;font-size:14px}
+.comparar img{display:block;width:100%;height:150px;object-fit:cover;border-radius:8px}
+.comparar figcaption{margin-top:4px}
+.cuidemos{background:rgba(234,246,255,.94);border-color:#b8dcf3}
+.seguir{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.seguir .panel+.panel{margin-top:0}
+.tarjeta-ir{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-decoration:none;transition:transform .15s}
+.tarjeta-ir:hover{transform:translateY(-3px)}
+.tarjeta-ir .em{grid-row:span 2;font-size:40px}
+.tarjeta-ir b{font-size:22px;color:var(--verde)}
+.tarjeta-ir small{font-size:15px}
+
+/* ---------- Página «Flora» ---------- */
+.plantas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.plantas .panel+.panel{margin-top:0}
+.planta{display:grid;grid-template-columns:minmax(0,170px) 1fr;gap:14px;align-items:start}
+.planta .foto{margin:0;max-width:none;transform:none}
+.planta .foto img{aspect-ratio:auto}
+.planta h2{font-size:22px}
+.planta p{margin:6px 0 0;font-size:16.5px}
+.etiqueta{display:inline-block;margin-bottom:4px;padding:2px 10px;border-radius:999px;background:#eef6e4;border:1px solid var(--borde);font-size:12.5px;font-weight:700}
+
+/* ---------- Ficha ---------- */
+.ficha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px 18px;align-items:start;margin-top:12px}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.iconos.c-iconos{margin-top:0;gap:8px}
+.c-iconos .ico{padding:6px 10px;gap:8px}
+.c-iconos .ico svg{width:40px;height:40px}
+.c-iconos .ico small{line-height:1.25}
+.c-texto>.bloque:first-child{margin-top:0}
+.investigar .escribe{grid-column:1/-1;margin-top:4px;padding:8px 12px;border:2px dashed #e6c9a0;border-radius:12px;background:#fffaf2;font-weight:700}
+.titulo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.cientifico{font-style:italic;opacity:.75;font-size:16px}
+.escena{position:relative;height:270px;border-radius:16px;overflow:hidden;border:2px solid var(--borde);background:linear-gradient(var(--cielo1),var(--cielo2) 62%,var(--pasto1) 62%,var(--pasto2))}
+.escena.noche{background:linear-gradient(#0f1c48,#33447f 62%,#4f7d45 62%,#3d6b38)}.escena.noche .lomas{filter:brightness(.62) saturate(.85)}
+.escena.atardecer{background:linear-gradient(#5b6fb8,#f6a66a 62%,#86b85a 62%,#5a9a46)}
+.escena .luna{position:absolute;top:12%;right:12%;width:34px;height:34px;border-radius:50%;background:#fff4cf;box-shadow:0 0 0 10px rgba(255,244,207,.14)}
+.escena .estrella{position:absolute;width:3px;height:3px;border-radius:50%;background:#fffbe6;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.5}50%{opacity:1}}
+.escena .lomas{position:absolute;inset:auto 0 30% 0;height:30%;width:100%}
+.escena .actor{position:absolute;left:0;bottom:8%;height:62%;will-change:transform}
+.escena .actor svg{height:100%;width:auto;display:block;overflow:visible}
+.escena .actor.aire{bottom:30%;height:42%}
+.iconos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ico{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:#fff;border:2px solid var(--borde)}
+.ico svg{width:46px;height:46px;flex:none}
+.ico b{display:block;font-size:15px}
+.ico small{display:block;font-size:12.5px;line-height:1.3;opacity:.85}
+.bloque{margin-top:12px}
+.bloque h3{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}
+.bloque h3 .em{font-size:20px}
+.bloque p{margin:4px 0 0;font-size:17px}
+.sabias{margin-top:14px;padding:12px 14px;border-radius:14px;background:#fffbea;border:2px solid #f2d27a}
+.sabias ul{margin:6px 0 0;padding-left:20px}
+.sabias li{margin:4px 0;font-size:17px}
+.investigar{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--durazno)}
+.investigar img{height:74px;width:auto}
+.investigar h3{font-size:18px;font-weight:800}
+.investigar p{margin:2px 0 0;font-size:17px}
+.foto{max-width:340px;margin:0 auto;padding:8px 8px 6px;background:#fff;border:2px solid var(--borde);border-radius:14px;transform:rotate(-1deg);box-shadow:0 3px 10px rgba(47,93,58,.14)}
+.foto img{display:block;width:100%;height:auto;border-radius:8px;background:var(--tarjeta)}
+.foto figcaption{margin-top:5px;font-size:13px;text-align:center;font-weight:600}
+.foto figcaption small{display:block;font-weight:400;opacity:.75}
+.juego{margin-top:12px;padding:10px 12px;border-radius:12px;background:#eaf6ff;border:2px solid #b8dcf3;font-size:15px}
+.renglones{margin-top:14px;padding:12px 14px;border-radius:14px;border:2px dashed var(--borde2);background:#fff}
+.renglones h3{font-size:16px}
+.renglones .r{height:30px;border-bottom:1.5px solid #cfd8c6}
+.navfichas{display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
+.misterio{text-align:center;padding:30px 18px}
+.misterio .fig{width:170px;margin:0 auto 14px}
+.pie{position:relative;z-index:1;margin-top:18px;text-align:center;font-size:14px}
+.pie a{font-weight:600}
+.enlace-sutil{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;opacity:.75}
+
+@media (max-width:860px){.plantas{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .temas,.seguir{grid-template-columns:1fr}.con-mapa{grid-template-columns:1fr}.mapa{max-width:320px;margin:0 auto}
+  .comparar{grid-template-columns:1fr 1fr}.comparar>div{grid-column:1/-1;order:-1}
+  .menu a{padding:5px 10px}
+  .ficha{display:flex;flex-direction:column}.col{display:contents}.c-escena{order:1}.c-iconos{order:2}.c-foto{order:3}.c-texto{order:4}
+  .portada{grid-template-columns:1fr}
+  .lampara-saluda{display:none}
+  .escena{height:220px}
+}
+@media (max-width:420px){.planta{grid-template-columns:1fr}.planta .foto{max-width:260px;margin:0 auto}.iconos{grid-template-columns:1fr}.grilla{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.caminante{display:none}}
+
+/* ---------- Impresión: una hoja A4 clara, sin fondo ni botones ---------- */
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:12pt}
+  #pradera,.caminante,.no-imprimir,.navfichas,.cabecera .btn{display:none!important}
+  .pagina{padding:0;max-width:none}
+  .panel{position:relative;z-index:1;background:#fff;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+  .marca{border:0;padding:0;background:none}
+  .ficha{grid-template-columns:42% 1fr;gap:5mm 6mm}
+  .col{gap:4mm}.investigar .escribe{min-height:24mm;padding:2mm 3mm}
+  .bloque{margin-top:2.5mm}.sabias,.investigar{margin-top:3mm;padding:2.5mm 3mm}.investigar img{height:16mm}
+  .titulo h1{font-size:24pt}.escena{height:52mm}
+  .escena{height:62mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .escena .actor{transform:none!important;left:50%!important;translate:-50% 0}
+  .iconos{gap:2mm;margin-top:0}.ico,.c-iconos .ico{padding:1.5mm 2mm}.ico svg,.c-iconos .ico svg{width:30px;height:30px}.ico b{font-size:10pt}.ico small{font-size:8pt}
+  .ico,.sabias,.investigar,.juego,.renglones{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .juego{display:none}
+  .foto{transform:none;box-shadow:none;max-width:62mm;break-inside:avoid}
+  .bloque p,.sabias li,.investigar p{font-size:11pt;line-height:1.35}
+  *{animation:none!important}
+}

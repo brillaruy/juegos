@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flora · La pradera · Brillar*UY</title>
+<link rel="icon" href="img/lamparita.png">
+<link rel="stylesheet" href="fauna.css">
+</head>
+<body>
+<div class="pagina">
+  <header id="menu"></header>
+
+  <section class="panel portada">
+    <div>
+      <h1>Flora de la pradera</h1>
+      <p>Aunque parezca una gran extensión de pasto, la pradera esconde una enorme diversidad de plantas. En Uruguay se registraron más de 350 especies y variedades de gramíneas nativas. Estas son algunas de las plantas que podés encontrar en nuestros campos.</p>
+    </div>
+    <img class="lampara-saluda" src="img/lamparita-idea.png" alt="">
+  </section>
+
+  <section class="plantas" id="plantas" aria-label="Plantas de la pradera"></section>
+
+  <p class="pie no-imprimir"><a href="index.html">La pradera</a> · <a href="fauna.html">Fauna</a> · un recurso de Brillar*UY</p>
+</div>
+<div class="caminante" id="caminante" aria-hidden="true"></div>
+
+<script src="especies.js"></script>
+<script src="dibujos.js"></script>
+<script src="flora.js"></script>
+<script src="fauna.js"></script>
+<script>
+(function(){
+  var F=window.Fauna;
+  F.menu("flora"); F.pradera(); F.codigoDeLaURL(); F.paseante();
+  var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+  document.getElementById("plantas").innerHTML=window.FLORA.map(function(p){
+    return '<article class="panel planta">'+
+      '<figure class="foto"><img src="fotos/flora/'+esc(p.id)+'.jpg" alt="Foto de '+esc(p.nombre)+'" loading="lazy" onerror="this.parentNode.remove()">'+(p.credito?'<figcaption><small>Foto: '+esc(p.credito)+'</small></figcaption>':'')+'</figure>'+
+      '<div>'+
+        (p.tipo?'<span class="etiqueta">'+esc(p.tipo)+'</span>':'')+
+        '<h2>'+esc(p.nombre)+'</h2>'+(p.cientifico?'<div class="cientifico">'+esc(p.cientifico)+'</div>':'')+
+        '<p>'+esc(p.texto)+'</p>'+
+        (p.sabias?'<div class="sabias chico"><b>💡 ¿Sabías que…?</b> '+esc(p.sabias)+'</div>':'')+
+        (p.investigar?'<div class="investigar chico"><b>🔎 ¡A investigar!</b> '+esc(p.investigar)+'</div>':'')+
+      '</div></article>';
+  }).join("");
+})();
+</script>
+</body>
+</html>

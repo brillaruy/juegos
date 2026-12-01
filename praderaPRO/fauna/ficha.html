@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha · Fauna · La pradera · Brillar*UY</title>
+<link rel="icon" href="img/lamparita.png">
+<link rel="stylesheet" href="fauna.css">
+</head>
+<body>
+<div class="pagina">
+  <header id="menu"></header>
+  <div class="barra-ficha no-imprimir">
+    <a class="btn chico" href="fauna.html">← Volver a la fauna</a>
+    <button class="btn chico" id="imprimir" type="button">🖨️ Imprimir ficha</button>
+  </div>
+  <main class="panel" id="contenido"></main>
+</div>
+
+<script src="especies.js"></script>
+<script src="dibujos.js"></script>
+<script src="fauna.js"></script>
+<script>
+(function(){
+  var F=window.Fauna, E=window.ESPECIES, I=F.ICONOS;
+  F.menu("fauna"); F.pradera(); F.codigoDeLaURL();
+  var id=(/[?&]id=([a-z]+)/.exec(location.search)||[])[1], sp=F.especie(id), set=F.desbloqueadas().set, main=document.getElementById("contenido");
+  var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+  document.getElementById("imprimir").onclick=function(){window.print();};
+
+  // Figurita todavía no descubierta: se mantiene el secreto.
+  if(!sp||!set[id]){
+    document.getElementById("imprimir").classList.add("oculto");
+    main.innerHTML='<div class="misterio"><div class="fig mis"><span class="q">?</span></div><h1>¡Todavía es un misterio!</h1>'+
+      '<p style="font-size:18px">'+(sp?'Este animal todavía no visitó la pradera de tu clase. Cuando aparezca en el juego, vas a poder leer su ficha.':'No encontramos esta ficha.')+'</p>'+
+      '<p><a class="btn verde" href="fauna.html">Ver la fauna</a></p></div>';
+    return;
+  }
+
+  document.title=sp.nombre+" · Fauna · La pradera · Brillar*UY";
+  var ico=function(grupo,clave){var x=I[grupo][clave];return x?'<div class="ico">'+x.s+'<div><b>'+x.t+'</b><small>'+x.d+'</small></div></div>':"";};
+  var bloque=function(em,t,txt){return txt?'<div class="bloque"><h3><span class="em" aria-hidden="true">'+em+'</span>'+t+'</h3><p>'+esc(txt)+'</p></div>':"";};
+  var lista=E.filter(function(s){return set[s.id];}), pos=lista.indexOf(sp), ant=lista[pos-1], sig=lista[pos+1];
+
+  var FOTO='<figure class="foto" id="foto"><img src="'+esc(sp.foto||("fotos/"+sp.id+".jpg"))+'" alt="Foto de '+esc(sp.nombre)+'" loading="lazy" onerror="document.getElementById(\'foto\').remove()"><figcaption>📷 Así es en la realidad'+(sp.credito?'<small>Foto: '+esc(sp.credito)+'</small>':'')+'</figcaption></figure>'+
+(sp.enElJuego?'<div class="juego"><b>🌾 En el juego:</b> '+esc(sp.enElJuego)+'</div>':'');
+  main.innerHTML=
+    '<div class="titulo"><h1>'+esc(sp.nombre)+'</h1>'+(sp.cientifico?'<span class="cientifico">'+esc(sp.cientifico)+'</span>':'')+'</div>'+
+    // Distribución: arriba a la izquierda la animación y a la derecha los íconos;
+    // abajo a la izquierda la foto real y a la derecha la información.
+    '<div class="ficha">'+
+      '<div class="col">'+
+      '<div class="c-escena">'+
+        '<div class="escena'+(sp.actividad==="nocturno"?' noche':sp.actividad==="crepuscular"?' atardecer':'')+'" id="escena">'+(sp.actividad==="nocturno"?'<span class="luna"></span>'+[[12,18],[28,30],[44,12],[60,26],[22,8],[52,40],[8,36]].map(function(e,i){return '<span class="estrella" style="left:'+e[0]+'%;top:'+e[1]+'%;animation-delay:-'+i*.5+'s"></span>';}).join(''):'')+'<svg class="lomas" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C60 10 130 8 200 30 C270 50 330 20 400 26 L400 80 L0 80Z" fill="#bfe3a8"/><path d="M0 60 C90 36 190 50 260 56 C320 60 360 48 400 50 L400 80 L0 80Z" fill="#a2d48a"/></svg>'+
+          '<div class="actor'+(F.MOV[sp.id]&&F.MOV[sp.id][0]==="aire"?' aire':'')+'" id="actor"></div></div>'+
+      '</div>'+
+      '<div class="c-foto">'+FOTO+'</div>'+
+      '</div>'+
+      '<div class="col">'+
+      '<div class="c-iconos iconos">'+ico("clase",sp.clase)+ico("alimentacion",sp.alimentacion)+ico("actividad",sp.actividad)+ico("conservacion",sp.conservacion)+'</div>'+
+      '<div class="c-texto">'+
+        bloque("🔎","¿Cómo es?",sp.como)+bloque("🏡","¿Dónde vive?",sp.donde)+bloque("🍽️","¿Qué come?",sp.come)+
+        (sp.sabias&&sp.sabias.length?'<div class="sabias"><h3>💡 ¿Sabías que…?</h3><ul>'+sp.sabias.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul></div>':'')+
+        (sp.investigar?'<div class="investigar"><img src="img/lamparita-idea.png" alt=""><div><h3>¡A investigar!</h3><p>'+esc(sp.investigar)+'</p></div><div class="escribe">✏️ Escribí algo que aprendiste sobre este animal.</div></div>':'')+
+      '</div>'+
+      '</div>'+
+    '</div>'+
+    '<nav class="navfichas" aria-label="Otras fichas">'+
+      (ant?'<a class="btn" href="ficha.html?id='+ant.id+'">← '+esc(ant.nombre)+'</a>':'<span></span>')+
+      (sig?'<a class="btn" href="ficha.html?id='+sig.id+'">'+esc(sig.nombre)+' →</a>':'<span></span>')+
+    '</nav>';
+
+  // El animal se mueve dentro de su escena.
+  var escena=document.getElementById("escena"), actor=document.getElementById("actor"), aire=F.MOV[sp.id]&&F.MOV[sp.id][0]==="aire";
+  function medir(){   // alto según la forma del dibujo, para que los animales alargados no se salgan de la escena
+    var vb=window.DIBUJOS[sp.id].vb.split(" ").map(Number), asp=vb[2]/vb[3], W=escena.clientWidth, H=escena.clientHeight;
+    actor.style.height=Math.round(Math.min(H*(aire?.42:.62),W*.7/asp))+"px";
+  }
+  medir(); addEventListener("resize",medir); addEventListener("beforeprint",medir); addEventListener("afterprint",medir);
+  F.caminante(document.getElementById("actor"),sp.id,{contenedor:escena,margen:12,centro:true,velocidad:.8,x0:escena.clientWidth*.2});
+})();
+</script>
+</body>
+</html>

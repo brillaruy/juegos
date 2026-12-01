@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fauna · La pradera · Brillar*UY</title>
+<link rel="icon" href="img/lamparita.png">
+<link rel="stylesheet" href="fauna.css">
+</head>
+<body>
+<div class="pagina">
+  <header id="menu"></header>
+
+  <section class="panel portada">
+    <div>
+      <h1>Fauna de la pradera</h1>
+      <p>Estos son los animales que visitaron la pradera de tu clase. Tocá uno para leer su ficha. ¿Cuáles faltan descubrir?</p>
+      <div class="cuenta"><span id="cuenta">Descubiertos: 0 de 25</span><div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
+    </div>
+    <img class="lampara-saluda" src="img/lamparita.png" alt="">
+  </section>
+
+  <section class="panel codigo no-imprimir" aria-labelledby="t-codigo">
+    <img src="img/lamparita-pregunta.png" alt="">
+    <div>
+      <h2 id="t-codigo">Código de la clase</h2>
+      <p class="nota" id="nota-codigo">Escribí el código que aparece en el juego (en el botón «Álbum») y se desbloquean los animales que descubrió tu clase. Un código nuevo siempre suma animales, nunca borra.</p>
+      <form id="form-codigo" autocomplete="off">
+        <label class="oculto" for="codigo">Código de la clase</label>
+        <input id="codigo" name="codigo" placeholder="PRAD-·····-·" maxlength="20" spellcheck="false" autocapitalize="characters" inputmode="text">
+        <button class="btn verde" type="submit">Desbloquear</button>
+      </form>
+      <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="t-animales">
+    <h2 id="t-animales">Animales de la pradera</h2>
+    <div id="vacio" class="vacio oculto">Todavía no hay animales descubiertos. Jugá a <b>Pradera en calma</b> en clase o escribí el código de tu clase. 🌱</div>
+    <div class="grilla" id="grilla"></div>
+  </section>
+
+  <p class="pie no-imprimir">
+    <a href="https://brillaruy.github.io/juegos/pradera-en-calma/">Pradera en calma</a> · un recurso de Brillar*UY<br>
+    <button class="enlace-sutil" id="olvidar" type="button">Borrar los códigos guardados en este dispositivo</button>
+  </p>
+</div>
+<div class="caminante" id="caminante" aria-hidden="true"></div>
+
+<script src="especies.js"></script>
+<script src="dibujos.js"></script>
+<script src="fauna.js"></script>
+<script>
+(function(){
+  var F=window.Fauna, E=window.ESPECIES;
+  F.menu("fauna"); F.pradera();
+  var deURL=F.codigoDeLaURL();
+
+  function pintar(resaltar){
+    var d=F.desbloqueadas(), set=d.set, nuevos=F.nuevosDelJuego(), n=0, html="";
+    E.forEach(function(sp,i){
+      if(set[sp.id]){
+        n++;
+        var nv=!d.docente&&(nuevos.indexOf(sp.id)>=0||(resaltar&&resaltar.indexOf(sp.id)>=0));
+        html+='<a class="fig'+(nv?' nuevo':'')+'" href="ficha.html?id='+sp.id+'">'+(nv?'<span class="nv">★ ¡Nuevo!</span>':'')+
+          F.dibujo(sp.id,"",sp.nombre)+'<span class="nm">'+sp.nombre+'</span></a>';
+      }else{
+        html+='<div class="fig mis" role="img" aria-label="Animal sin descubrir"><span class="q">?</span><span class="nm">N.º '+(i+1)+'</span></div>';
+      }
+    });
+    document.getElementById("grilla").innerHTML=html;
+    document.getElementById("cuenta").textContent="Descubiertos: "+n+" de "+E.length;
+    document.getElementById("barra").style.width=(100*n/E.length)+"%";
+    document.getElementById("vacio").classList.toggle("oculto",n>0);
+    if(d.album&&!d.docente) document.getElementById("nota-codigo").textContent="Esta computadora ya tiene el álbum del juego: los animales descubiertos aparecen solos. En otra computadora o en casa, escribí el código de la clase.";
+  }
+
+  var aviso=document.getElementById("aviso");
+  function mostrar(r){
+    if(r.error){aviso.className="aviso error";aviso.textContent=r.error;return;}
+    aviso.className="aviso ok";
+    aviso.textContent=r.nuevas.length?(r.nuevas.length===1?"¡Genial! Se desbloqueó un animal nuevo.":"¡Genial! Se desbloquearon "+r.nuevas.length+" animales nuevos."):"Código correcto. Ya tenías todos esos animales.";
+    pintar(r.nuevas); F.paseante();
+  }
+  document.getElementById("form-codigo").addEventListener("submit",function(e){
+    e.preventDefault(); var inp=document.getElementById("codigo"); mostrar(F.aplicarCodigo(inp.value)); if(!aviso.classList.contains("error")) inp.value="";
+  });
+  document.getElementById("olvidar").addEventListener("click",function(){
+    if(confirm("¿Borrar los códigos guardados en este dispositivo? El álbum del juego no se modifica.")){F.olvidarCodigos();aviso.textContent="";pintar();F.paseante();}
+  });
+
+  pintar(deURL&&!deURL.error?deURL.nuevas:null);
+  if(deURL) mostrar(deURL);
+  F.paseante();
+})();
+</script>
+</body>
+</html>
