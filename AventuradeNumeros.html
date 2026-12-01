@@ -193,6 +193,7 @@ footer button{text-decoration:underline;font-weight:700;color:var(--soft);min-he
 @keyframes drift{from{transform:translateX(-20vw)}to{transform:translateX(120vw)}}
 @keyframes rise{50%{transform:translateY(-6px);opacity:.4}}
 @media(max-width:700px){.arena{grid-template-columns:1fr}.pet{position:static;display:flex;align-items:center;gap:10px;text-align:left}.pet .mark{width:76px;height:76px;font-size:44px;border-radius:22px;margin:0;flex:none}.say::after{display:none}.say{flex:1}}
+@media(max-width:520px){#fsB{display:none}}
 @media(max-width:420px){.seq2{gap:6px}.bub{padding:0 10px;font-size:18px}.bx{width:56px;height:78px}.bx b{font-size:34px}.bar{gap:6px}.pill{padding:6px 10px;font-size:15px}.brand{font-size:19px}.col button{width:38px;height:38px}.col .dig{font-size:34px}.blocks{grid-template-columns:repeat(3,10px)}.blocks i{width:10px;height:10px}.syms button{width:72px;height:72px}.slots button,.tiles button{width:54px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.drg.fire .fl{animation:none;transform:scale(1);opacity:1}}
 </style>
@@ -203,6 +204,7 @@ footer button{text-decoration:underline;font-weight:700;color:var(--soft);min-he
   <div class="sp"></div>
   <button class="pill" data-go="home" aria-label="Ir al mapa">Mapa</button>
   <div class="pill" aria-label="Estrellas"><span id="tot">0</span><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="#ffc83d" stroke="#d99a00" stroke-width="1.2"/></svg></div>
+  <button class="pill" data-fs id="fsB" aria-label="Pantalla completa">Pantalla completa</button>
   <button class="pill" data-mute id="mute" aria-label="Activar o quitar el sonido">Sonido</button>
 </header>
 <main id="app"></main>
@@ -211,8 +213,8 @@ footer button{text-decoration:underline;font-weight:700;color:var(--soft);min-he
 {
 const LV={
  1:{min:100,max:999,dg:3,name:'Pueblo de las Centenas',sub:'Del 100 al 999',c1:'#2bb673',c2:'#15855a',need:0},
- 2:{min:1000,max:9999,dg:4,name:'Montaña de los Miles',sub:'Del 1.000 al 9.999',c1:'#ff7b3a',c2:'#cf4c16',need:8},
- 3:{min:10000,max:99999,dg:5,name:'Volcán de las Decenas de Mil',sub:'Del 10.000 al 99.999',c1:'#e5484d',c2:'#962429',need:8}};
+ 2:{min:1000,max:9999,dg:4,name:'Montaña de los Miles',sub:'Del 1.000 al 9.999',c1:'#ff7b3a',c2:'#cf4c16',need:12},
+ 3:{min:10000,max:99999,dg:5,name:'Volcán de las Decenas de Mil',sub:'Del 10.000 al 99.999',c1:'#e5484d',c2:'#962429',need:12}};
 const PL=[{s:'U',n:'unidades',o:'unidad',c:'#e0a800'},{s:'D',n:'decenas',o:'decena',c:'#12a594'},{s:'C',n:'centenas',o:'centena',c:'#ff6b35'},{s:'UM',n:'unidades de mil',o:'unidad de mil',c:'#3d7be0'},{s:'DM',n:'decenas de mil',o:'decena de mil',c:'#c2378a'}];
 const ACTS=[
  {id:'descomp',z:'a',t:'Desafío de bloques',d:'Leé el número y armalo con bloques',r:5,ic:'B',h:'Usá + y − en cada columna. Si pasás de 9, ¡se forma uno más grande!'},
@@ -285,7 +287,7 @@ function answer(ok,msg){if(R.done)return;R.done=true;R.res.push(ok);$('stage').c
  if(ok){R.ok++;fx(d,'pop');coins(10);good();say(pick(OK)+(msg?' '+msg:''))}else{fx(d,'sad');bad();say(msg)}
  const ms=ok?2200:3200,me=R;$('fb').innerHTML=`<div class="timer"><i style="animation-duration:${ms}ms"></i></div><p class="nx">${R.i+1<R.n?'Preparando el próximo desafío…':'Vamos a ver tu resultado…'}</p>`;TM=setTimeout(()=>{if(R===me)adv()},ms)}
 function fx(el,c){if(!el)return;el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c)}
-function finish(){stopT();const L=LV[R.l],r=R.ok/R.n,st=r===1?3:r>=.75?2:r>=.5?1:0,key=R.l+'-'+R.id,wasL=R.l<3&&locked(R.l+1);S.stars[key]=Math.max(S.stars[key]||0,st);save();updTop();const nowOpen=wasL&&!locked(R.l+1);
+function finish(){stopT();const L=LV[R.l],r=R.ok/R.n,st=r>=.8?3:r>=.6?2:r>=.4?1:0,key=R.l+'-'+R.id,wasL=R.l<3&&locked(R.l+1);S.stars[key]=Math.max(S.stars[key]||0,st);save();updTop();const nowOpen=wasL&&!locked(R.l+1);
  app.innerHTML=`<section class="band done"><div class="wrap"><div class="mark res pop" style="--lc:${st?L.c1:'#9aa0a6'}">${R.ok}<small>/${R.n}</small></div><h2>${st===3?'¡Increíble, todo perfecto!':st?'¡Muy buen trabajo!':'¡Seguí practicando!'}</h2><p class="q">${R.ok} de ${R.n} respuestas correctas</p><div class="bigstars">${STAR(st>0)+STAR(st>1)+STAR(st>2)}</div>${nowOpen?`<div class="unl">¡Se abrió la ${LV[R.l+1].name}!</div><br>`:''}<button class="go" data-again>Jugar otra vez</button><button class="go alt" data-go="lv" data-l="${R.l}">Volver a la tierra</button></div></section>`;
  if(st)coins(st*12);if(st)fan();scrollTo(0,0)}
 
@@ -346,6 +348,9 @@ function armCheck(){const q=R.q;if(R.done)return;if(q.sl.some(x=>x===null))retur
 let AC=null;
 function tone(f,d,ty='sine',t0=0){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const good=()=>{tone(660,.12);tone(880,.2,'sine',.11)};
+function fsFail(){const b=$('fsB');b.textContent='Usá F11';setTimeout(()=>updFs(),3000)}
+function updFs(){$('fsB').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Salir de pantalla completa':'Pantalla completa'}
+document.addEventListener('fullscreenchange',updFs);document.addEventListener('webkitfullscreenchange',updFs);
 function swoosh(){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(980,t+.18);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.24)}catch(e){}}
 const bad=()=>tone(200,.3,'triangle');
 const fan=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'sine',i*.12));
@@ -369,6 +374,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  else if(d.slot!==undefined&&R&&!R.done){R.q.sl[+d.slot]=null;REN.armar(R.q)}
  else if(d.armok!==undefined)armCheck();
  else if(d.again!==undefined)start(R.l,R.id);
+ else if(d.fs!==undefined){try{const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)throw 0;const pr=f.call(el);if(pr&&pr.catch)pr.catch(()=>fsFail())}}catch(e){fsFail()}}
  else if(d.mute!==undefined){S.mute=!S.mute;save();updTop()}
  else if(d.open!==undefined){S.open=!S.open;save();updTop();if(!R)home()}
  else if(d.reset!==undefined){if(!resetArm){resetArm=true;t.textContent='¿Seguro? Tocá otra vez';setTimeout(()=>{resetArm=false;t.textContent='Borrar progreso'},4000)}else{resetArm=false;S.stars={};save();updTop();t.textContent='Borrar progreso';home()}}
