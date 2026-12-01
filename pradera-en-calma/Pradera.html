@@ -78,6 +78,7 @@ button.pp:focus-visible{outline:2px solid var(--btn-ink);outline-offset:2px}
 .brisa{animation:brisa 8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 .np select{width:100%;height:28px;margin-bottom:6px;padding:0 6px;border-radius:8px;border:1px solid rgba(47,93,58,.3);background:#fff;color:inherit;font:inherit}
 .np .note{font-size:11px;line-height:1.35;opacity:.8;margin:6px 0 2px}
+button.pp:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -1467,6 +1468,100 @@ const STARS=(()=>{
   }
   return out;
 })();
+// ---- Sonido de fondo: ambiente de campo (viento, pájaros de día, grillos de noche) y música suave.
+// Todo se genera en el momento con Web Audio, sin archivos. Solo suena con el control de ruido desactivado,
+// para que el micrófono no escuche al propio juego. Los navegadores exigen tocar la pantalla antes de sonar.
+const SND={t:0};   // hora del ciclo día/noche (la actualiza el bucle principal)
+const Sonido=(()=>{
+  let ctx=null, master, amb, mus, windG, windF, on=false, paused=false, cfg={amb:true,mus:true,vol:50};
+  let nBird=0, nCrick=0, nNote=0, nChord=0, chordI=-1, mel=4;
+  const CHORDS=[[48,55,64],[45,52,60],[41,48,57],[43,50,59]];   // Do, La menor, Fa y Sol, muy suaves
+  const MEL=[60,62,64,67,69,72,74,76,79];                        // escala pentatónica: siempre suena armoniosa
+  const hz=n=>440*Math.pow(2,(n-69)/12);
+  const noche=()=>lightAt(SND.t).nt;                            // 0 día … 1 noche
+  const init=()=>{
+    if(ctx) return true;
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
+    ctx=new AC();
+    master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+    amb=ctx.createGain(); amb.connect(master); mus=ctx.createGain(); mus.connect(master);
+    // Viento: ruido grave en bucle, filtrado, que sube y baja muy despacio.
+    const len=ctx.sampleRate*6, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0); let v=0;
+    for(let i=0;i<len;i++){v=(v+.02*(Math.random()*2-1))/1.02; d[i]=v*3.5;}
+    const dr=d[len-1]-d[0]; for(let i=0;i<len;i++) d[i]-=dr*i/len;   // sin salto al repetir el bucle
+    const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+    windF=ctx.createBiquadFilter(); windF.type="lowpass"; windF.frequency.value=480;
+    windG=ctx.createGain(); windG.gain.value=.22;
+    src.connect(windF); windF.connect(windG); windG.connect(amb); src.start();
+    const lfo=ctx.createOscillator(), lg=ctx.createGain(); lfo.frequency.value=.06; lg.gain.value=.1; lfo.connect(lg); lg.connect(windG.gain); lfo.start();
+    setInterval(loop,200);
+    return true;
+  };
+  const salida=p=>{if(!ctx.createStereoPanner) return amb; const n=ctx.createStereoPanner(); n.pan.value=p; n.connect(amb); return n;};
+  const tono=(dest,t,f0,f1,dur,vol,type)=>{
+    const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+Math.min(.02,dur/4)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t+dur+.03);
+  };
+  const pajaro=t=>{   // tres cantos distintos, a lo lejos y desde distintos lados
+    const d=salida(Math.random()*1.4-.7), k=Math.random()*3|0, b=2200+Math.random()*1400, v=.04+Math.random()*.035;
+    if(k===0) for(let i=0,n=3+(Math.random()*3|0);i<n;i++) tono(d,t+i*.13,b,b*1.25,.08,v);
+    else if(k===1){tono(d,t,b*1.3,b*.8,.25,v); tono(d,t+.32,b*1.1,b*.7,.3,v*.8);}
+    else for(let i=0;i<6;i++) tono(d,t+i*.06,b*(i%2?1.15:1),b*(i%2?1:1.15),.05,v*.7);
+  };
+  const grillo=t=>{const d=salida(Math.random()*1.6-.8), f=4200+Math.random()*600, v=.035+Math.random()*.02; for(let i=0;i<3;i++) tono(d,t+i*.045,f,f,.03,v);};
+  const nota=(t,f,dur,v)=>{   // nota tipo cajita de música, suave
+    const o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), g2=ctx.createGain(), fl=ctx.createBiquadFilter();
+    o.type="triangle"; o.frequency.value=f; o2.frequency.value=f*2; g2.gain.value=.2; fl.type="lowpass"; fl.frequency.value=1700;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.04); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(fl); o2.connect(g2); g2.connect(fl); fl.connect(g); g.connect(mus);
+    o.start(t); o2.start(t); o.stop(t+dur+.05); o2.stop(t+dur+.05);
+  };
+  const acorde=(t,ch,dur)=>ch.forEach(n=>{
+    const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=hz(n); o.detune.value=(Math.random()-.5)*8;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.03,t+dur*.35); g.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(g); g.connect(mus); o.start(t); o.stop(t+dur+.05);
+  });
+  function loop(){
+    if(!ctx||!on||ctx.state!=="running") return;
+    const now=ctx.currentTime, n=noche();
+    if(cfg.amb){
+      if(now>=nBird){ if(Math.random()<(1-n)*.9) pajaro(now+.05); nBird=now+2.5+Math.random()*5; }    // pájaros: de día; al atardecer, pocos
+      if(now>=nCrick){ if(Math.random()<n) grillo(now+.05); nCrick=now+.35+Math.random()*.7; }          // grillos: de noche
+      windF.frequency.setTargetAtTime(480-180*n,now,3);                                                  // de noche el viento es más calmo
+    }
+    if(cfg.mus){
+      if(now>=nChord){ chordI=(chordI+1)%CHORDS.length; acorde(now+.05,CHORDS[chordI],17); nChord=now+16; }
+      if(now>=nNote){
+        mel=Math.max(0,Math.min(MEL.length-1,mel+(Math.random()*5|0)-2));
+        nota(now+.05,hz(MEL[mel]-(n>.6?12:0)),2.4,.05*(1-.3*n));
+        nNote=now+(1.1+.8*n)+Math.random()*1.6+(Math.random()<.18?3:0);                                   // de noche, más lenta; a veces una pausa
+      }
+    }
+  }
+  const aplicar=()=>{
+    if(!ctx) return; const t=ctx.currentTime;
+    amb.gain.setTargetAtTime(cfg.amb?1:0,t,.4); mus.gain.setTargetAtTime(cfg.mus?.9:0,t,.4);
+    master.gain.setTargetAtTime(on?(cfg.vol/100)*1.4*(paused?.3:1):0,t,.5);   // en pausa baja suavemente
+  };
+  return {
+    config(c){cfg={...cfg,...c}; aplicar();},
+    activar(v){
+      if(v===on) {if(v&&ctx&&ctx.state!=="running") ctx.resume().catch(()=>{}); return;}
+      on=v;
+      if(v){ if(!init()) return; ctx.resume().catch(()=>{}); const t=ctx.currentTime; nBird=t+1; nCrick=t+.5; nNote=t+1.5; nChord=t; }
+      aplicar();
+      if(!v&&ctx) setTimeout(()=>{if(!on&&ctx.state==="running") ctx.suspend().catch(()=>{});},1500);
+    },
+    pausa(p){paused=p; aplicar();},
+    despertar(){if(on&&ctx&&ctx.state!=="running") ctx.resume().catch(()=>{});}   // primer toque en la pantalla
+  };
+})();
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>Sonido.despertar(),true));
+const loadSonido=()=>{try{const o=JSON.parse(localStorage.getItem("pradera.sonido")||"null")||{};
+  return {on:!!o.on,amb:o.amb!==false,mus:o.mus!==false,vol:Math.min(100,Math.max(0,o.vol==null?50:+o.vol||0))};}catch(e){return {on:false,amb:true,mus:true,vol:50};}};
+
 const CICLO_D=[[60,"Prueba · 1 min"],[300,"5 min"],[1560,"26 min (normal)"]];
 const loadCiclo=()=>({on:true,d:1560});   // ciclo completo fijo de 26 min
 
@@ -1589,6 +1684,10 @@ function App(){
   const [list,setList]=useState([]);
   const pRef=useRef(false);
   const [paused,setPaused]=useState(false);
+  const [son,setSon]=useState(loadSonido);   // sonido de fondo: encendido, ambiente, música y volumen
+  const cambiarSon=c=>setSon(s=>{const r={...s,...c};try{localStorage.setItem("pradera.sonido",JSON.stringify(r));}catch(e){}return r;});
+  useEffect(()=>{Sonido.config({amb:son.amb,mus:son.mus,vol:son.vol});Sonido.activar(son.on&&juego!=="calma");},[son,juego]);   // con el micrófono, en silencio
+  useEffect(()=>{Sonido.pausa(paused);},[paused]);
   pRef.current=paused;
   useEffect(()=>{
     const cl=(a,b,c)=>Math.max(b,Math.min(c,a)), rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1965,7 +2064,7 @@ function App(){
         cyc.k+=((c.on?1:0)-cyc.k)*Math.min(1,dt*1.5); if(!c.on&&cyc.k<.002) cyc.k=0;
         if(c.on&&!cyc.was) cyc.t=0; cyc.was=c.on;
         if(!pRef.current&&c.on) cyc.t=(cyc.t+dt/c.d)%1;
-        cyc.acc+=dt;
+        cyc.acc+=dt; SND.t=cyc.t;
         if(cyc.acc>.1){cyc.acc=0; if(cyc.k>0||cyc.dirty){applyLight(cyc.t,cyc.k);cyc.dirty=cyc.k>0;}}
         {const mo=c.on?momentoDe(cyc.t):0; if(mo!==cyc.mo){if(cyc.mo!==undefined&&c.on&&(mo===2||mo===0)) turno(mo===2,c.d); cyc.mo=mo;}}   // cambio de turno día/noche
       }
@@ -2032,6 +2131,14 @@ function App(){
         <span>Próximo visitante</span><div className="trk"><i className="fill" ref={fillRef}/></div>
       </div>
       <div className="bar">
+      <button className="pp" disabled={juego==="calma"} onClick={()=>cambiarSon({on:!son.on})} aria-pressed={son.on&&juego!=="calma"}
+        aria-label={juego==="calma"?"Sonido apagado: el control de ruido está activado":son.on?"Apagar el sonido":"Encender el sonido"}
+        title={juego==="calma"?"Sonido apagado: el control de ruido está activado":son.on?"Apagar el sonido":"Encender el sonido"}>
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M2.5 6 H5 L8.5 3 V13 L5 10 H2.5Z" fill="currentColor"/>
+          {son.on&&juego!=="calma"?<path d="M10.8 5.6 C11.8 6.8 11.8 9.2 10.8 10.4 M12.8 3.8 C14.6 6 14.6 10 12.8 12.2"/>:<path d="M11 6 L14.5 9.5 M14.5 6 L11 9.5"/>}
+        </svg>
+      </button>
       <button className="pp" onClick={()=>setPaused(p=>!p)} aria-label={paused?"Reanudar":"Pausar"} title={paused?"Reanudar":"Pausar"}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           {paused?<path d="M4 2.5 C4 1.8 4.7 1.4 5.3 1.8 L13 6.8 C13.6 7.2 13.6 8.8 13 9.2 L5.3 14.2 C4.7 14.6 4 14.2 4 13.5Z"/>
@@ -2054,6 +2161,14 @@ function App(){
         <div className="hd2">Ajustes</div>
         <div className="lbl">Frecuencia de aparición</div>
         <div className="chips">{RITMOS.map(([m,t])=><button key={m} className={ritmo.m===m?"on":""} onClick={()=>chooseRitmo({...ritmo,m})}>{t}</button>)}</div>
+        <div className="lbl">Sonido</div>
+        {juego==="calma"
+          ?<div className="note">El sonido se apaga mientras el control de ruido está activado, para que el micrófono no lo escuche.</div>
+          :<>
+          <div className="chips"><button className={son.amb?"on":""} onClick={()=>cambiarSon({amb:!son.amb,on:true})}>🌾 Sonidos del campo</button><button className={son.mus?"on":""} onClick={()=>cambiarSon({mus:!son.mus,on:true})}>🎵 Música</button></div>
+          <label>Volumen<b>{son.on?son.vol:"apagado"}</b>
+            <input type="range" min="0" max="100" value={son.vol} onChange={e=>cambiarSon({vol:+e.target.value,on:true})}/></label>
+          </>}
         <div className="lbl">Control de ruido</div>
         <div className="modes"><button className={juego==="calma"?"on":""} onClick={()=>setRuido(true)}>Activado</button><button className={juego!=="calma"?"on":""} onClick={()=>setRuido(false)}>Desactivado</button></div>
         {msg&&juego!=="calma"&&<div className="msg">{msg}</div>}
