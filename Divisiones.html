@@ -259,7 +259,15 @@ h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margi
 @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.fish,.jelly,.weed,.bub{animation:none}.diver{transition:none}}
 .mpover{position:absolute;inset:0;background:rgba(8,20,50,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
-.mpover .endc{max-width:620px;width:100%;background:var(--paper);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mpover .endc{max-width:1000px;width:100%;max-height:100%;overflow:auto;background:var(--paper);box-shadow:0 20px 60px rgba(0,0,0,.3);display:grid;gap:24px;text-align:left}
+@media(min-width:900px){.mpover .endc{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.mpres{text-align:center}
+.mpres .em{width:100px}
+.mpres .rows{margin-bottom:0}
+.mpnext{background:var(--soft);border-radius:18px;padding:16px 18px}
+.mpnext h3{margin:0 0 4px;font-size:20px}
+.mpnext .cfg{margin:12px 0 16px}
+.mpnext .acts{justify-content:flex-start}
 .rank{list-style:none;padding:0;margin:16px 0 20px;display:grid;gap:8px;text-align:left}
 .rank li{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:10px 14px;border-left:8px solid var(--pc)}
 .rank li span{font-weight:800;font-size:20px}
@@ -657,6 +665,9 @@ function drawCfg(){
   const m=MODES.find(x=>x.id===S.mode);
   $('micon').innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true">${m.ic}</svg>`;
   $('mtitle').textContent=m.t;
+  $('cfg').innerHTML=cfgHTML();
+}
+function cfgHTML(){
   const lv=grp('¿Qué nivel?',`<span class="lvs">${LV.slice(1).map((_,i)=>chip('l',i+1,S.level===i+1,i+1)).join('')}</span>`);
   const tb=grp('¿Con la tabla de multiplicar al costado?',chip('t',1,S.tab,'Sí, con la tabla')+chip('t',0,!S.tab,'No, sin ayuda'));
   let h='';
@@ -672,23 +683,27 @@ function drawCfg(){
   if(S.mode==='multi'){
     h=grp('¿Cómo juegan?',chip('co',0,!S.coop,'Compiten')+chip('co',1,S.coop,'Colaboran'))
      +grp('¿Cuántos jugadores?',[2,3].map(n=>chip('np',n,S.np===n,n+' jugadores')).join(''))+lv;
+    h+=grp('¿Con la tabla de multiplicar?',chip('t',1,S.tab,'Sí, con la tabla')+chip('t',0,!S.tab,'No, sin ayuda'));
     if(S.coop)h+=grp('¿Cuánto oxígeno tiene el equipo?',[[5,'5 min'],[10,'10 min'],[0,'Sin límite']].map(([v,t])=>chip('ox',v,S.oxy===v,t)).join(''));
   }
-  $('cfg').innerHTML=h;
+  return h;
 }
 function openModal(){drawCfg();$('mm').innerHTML=masc('hola');$('modal').hidden=false;setTimeout(()=>$('go').focus(),30)}
 function closeModal(){$('modal').hidden=true}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mode=b.dataset.m;openModal()});
+function applyCfg(b){
+  const d=b.dataset;let ch=false;
+  if(d.l){S.level=+d.l;ch=true}
+  if(d.d){S.dur=+d.d;ch=true}
+  if(d.np){S.np=+d.np;ch=true}
+  if(d.ox){S.oxy=+d.ox;ch=true}
+  if(d.t){S.tab=d.t==='1';ch=true}
+  if(d.co){S.coop=d.co==='1';ch=true}
+  if(ch)save();
+  return ch;
+}
 $('cfg').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const d=b.dataset;
-  if(d.l)S.level=+d.l;
-  if(d.d)S.dur=+d.d;
-  if(d.np)S.np=+d.np;
-  if(d.ox)S.oxy=+d.ox;
-  if(d.t)S.tab=d.t==='1';
-  if(d.co)S.coop=d.co==='1';
-  save();drawCfg();
+  const b=e.target.closest('button');if(b&&applyCfg(b))drawCfg();
 });
 $('mclose').addEventListener('click',closeModal);
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
@@ -1009,6 +1024,7 @@ function startMP(){
     A.innerHTML=mp.players.map(p=>`<div class="pcol">${seaHTML(p.i,mp.goal,PC[p.i])}${workHTML(p.i)}</div>`).join('');
   }
   $('mpover').hidden=true;
+  document.querySelectorAll('#mparea .mtab').forEach(t=>t.hidden=!S.tab);
   ['home','game','end'].forEach(x=>$(x).hidden=true);$('mpg').hidden=false;
   mp.players.forEach(p=>{newDivMP(p)});
   document.querySelectorAll('.diver').forEach(el=>sizeDiver(el,mp.goal));
@@ -1118,7 +1134,7 @@ function endMP(win,p){
     const rank=[...mp.players].sort((a,b)=>b.depth-a.depth||b.done-a.done);
     h=`<div class="em jump">${masc('fuerte')}</div><h2>¡El Jugador ${p.i+1} encontró el tesoro!</h2><ol class="rank">${rank.map((q,j)=>`<li style="--pc:${PC[q.i]}"><span>${j+1}.º</span><b>Jugador ${q.i+1}</b><em>${q.depth*10} m · ${divs(q.done)}</em></li>`).join('')}</ol>`;
   }
-  h+=`<div class="acts"><button class="btn pri" id="mpagain">Jugar otra vez</button><button class="btn" id="mpmenu">Volver al menú</button></div>`;
+  h=`<div class="mpres">${h}</div><div class="mpnext"><h3>¿Juegan otros? Elijan y a jugar</h3><div class="cfg" id="mpcfg">${cfgHTML()}</div><div class="acts"><button class="go" id="mpagain">¡A jugar!</button><button class="btn" id="mpmenu">Volver al menú</button></div></div>`;
   mp.to.push(setTimeout(()=>{$('mpoverc').innerHTML=h;$('mpover').hidden=false},win?1600:300));
 }
 function quitMP(){mp.over=true;clearInterval(mp.tick);clearInterval(mp.vis);(mp.to||[]).forEach(clearTimeout);$('mpg').hidden=true;drawHome();show('home')}
@@ -1129,7 +1145,11 @@ $('mparea').addEventListener('pointerdown',e=>{
   const p=mp.players[+b.dataset.pi];if(p)inputMP(p,b.dataset.pk);
 });
 $('mpquit').addEventListener('click',quitMP);
-$('mpover').addEventListener('click',e=>{if(e.target.id==='mpagain')startMP();if(e.target.id==='mpmenu')quitMP()});
+$('mpover').addEventListener('click',e=>{
+  if(e.target.id==='mpagain'){startMP();return}
+  if(e.target.id==='mpmenu'){quitMP();return}
+  const b=e.target.closest('#mpcfg button');if(b&&applyCfg(b))$('mpcfg').innerHTML=cfgHTML();
+});
 let rsz;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(!$('game').hidden&&S.p){S.layLv=null;layoutGal();$('tabla').innerHTML=tablaHTML(S.p.b);draw()}if(!$('mpg').hidden){mp.players.forEach(p=>{p.c=0;renderMP(p)});document.querySelectorAll('.diver').forEach(el=>sizeDiver(el,mp.goal))}},150)});
 
 /* ===== ¿Hasta dónde llegas?: cohete con paisaje que se desliza ===== */
